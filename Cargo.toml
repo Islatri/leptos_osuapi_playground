@@ -26,7 +26,7 @@ console_log = { version = "1", features = ["color"] }
 log = "0.4.29"
 serde-wasm-bindgen = "0.6.5"
 console_error_panic_hook = "0.1.7"
-lucide-leptos = { version = "2.577.0", features = ["accessibility","account","arrows","buildings","charts","communication","connectivity","design","development","files","gaming","navigation","security","social","time","transportation","text"] }
+lucide-leptos = { version = "3.63.0", features = ["accessibility","account","arrows","buildings","charts","communication","connectivity","design","development","files","gaming","navigation","security","social","time","transportation","text"] }
 
 leptos-fluent = "0.3.1"
 fluent-templates = "0.15.1"
