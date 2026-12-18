@@ -1,0 +1,50 @@
+name: Feature request
+description: 建议新的演示能力、测试、构建门禁或文档改进
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题或缺口
+      description: 现在不能做什么？可附代码路径、官方文档或错误现象。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议范围
+      description: 应该改什么，明确不做什么。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 评审如何确认完成？用简短清单。
+      placeholder: |
+        - [ ] 离线测试覆盖 ...
+        - [ ] CHANGELOG 已更新
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 领域
+      options:
+        - V1 演示与 CORS 代理
+        - V2 OAuth 与用户资料
+        - WASM / 浏览器兼容性
+        - 测试 / CI / 依赖
+        - 文档 / Agent 基础设施
+        - 部署 / 托管
+        - 其他
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 本请求不包含凭据或私人数据。
+          required: true

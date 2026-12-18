@@ -1,7 +1,7 @@
 use leptos::prelude::{ClassAttribute, ElementChild};
 use leptos::*;
 use leptos_fluent::tr;
-use lucide_leptos::{BookOpen, CodeXml, Globe, Layers, Sailboat, Server, Package, Hexagon};
+use lucide_leptos::{BookOpen, CodeXml, Globe, Hexagon, Layers, Package, Sailboat, Server};
 
 #[component]
 pub fn FeaturesSection() -> impl IntoView {
@@ -96,7 +96,7 @@ pub fn FeaturesSection() -> impl IntoView {
                         </p>
                     </div>
                 </div>
-                
+
                 <div class="mt-16">
                     <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center px-4">
                         <a

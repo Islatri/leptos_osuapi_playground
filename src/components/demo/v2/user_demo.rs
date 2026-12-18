@@ -1,14 +1,18 @@
+use crate::display::{
+    format_accuracy, format_date_prefix, format_optional_number, format_playtime, format_pp,
+    format_progress,
+};
 use leptos::prelude::*;
 use leptos::*;
 use lucide_leptos::{
-    Calendar, Globe, Heart, Loader, Search, Trophy, Flame, Target, Award, TrendingUp, Users,
-    User as UserIcon,
+    Award, Calendar, Flame, Globe, Heart, Loader, Search, Target, TrendingUp, Trophy,
+    User as UserIcon, Users,
 };
 use osynic_osuapi::v2::client::gloo::client::OsynicOsuApiV2GlooClient;
 use osynic_osuapi::v2::interface::users::IUsers;
+use osynic_osuapi::v2::model::mode::enums::mode::Mode;
 use osynic_osuapi::v2::model::oauth::structs::o_token::OToken;
 use osynic_osuapi::v2::model::user::structs::user::User;
-use osynic_osuapi::v2::model::mode::enums::mode::Mode;
 use wasm_bindgen_futures::spawn_local;
 use web_sys::HtmlInputElement;
 
@@ -37,6 +41,8 @@ pub fn UserDemo(
     };
 
     let handle_search = move |_| {
+        user_data.set(None);
+        set_raw_json.set(String::new());
         let query_id = query_by_id.get();
         let query_username = query_by_username.get();
 
@@ -53,17 +59,13 @@ pub fn UserDemo(
 
         set_is_loading.set(true);
         set_result.set("Searching...".to_string());
-        set_raw_json.set("".to_string());
 
         // Get the token
-        let token_data = token.get();
-        if token_data.is_none() {
+        let Some(token_data) = token.get() else {
             set_result.set("No token available. Please authenticate first.".to_string());
             set_is_loading.set(false);
             return;
-        }
-
-        let token_data = token_data.unwrap();
+        };
         let mode = selected_mode.get();
 
         spawn_local(async move {
@@ -75,14 +77,14 @@ pub fn UserDemo(
             };
 
             let client = OsynicOsuApiV2GlooClient::new(v2_token);
-            client.set_proxy_url("https://osynic-cors.deno.dev/".to_string());
+            client.set_proxy_url(crate::config::proxy_url().to_string());
 
             let result = if !query_id.is_empty() {
                 // Search by ID
                 let user_id: u32 = match query_id.parse() {
                     Ok(id) => id,
                     Err(_) => {
-                        set_result.set(format!("Please enter a valid user ID (numeric)"));
+                        set_result.set("Please enter a valid user ID (numeric)".to_string());
                         set_is_loading.set(false);
                         return;
                     }
@@ -90,14 +92,17 @@ pub fn UserDemo(
                 client.users.get_user(user_id, Some(mode), None).await
             } else {
                 // Search by username
-                client.users.get_user_by_username(&query_username, Some(mode), None).await
+                client
+                    .users
+                    .get_user_by_username(&query_username, Some(mode), None)
+                    .await
             };
 
             match result {
                 Ok(user) => {
                     // Set raw JSON
                     set_raw_json.set(format!("{:#?}", user));
-                    
+
                     // Store user data for display
                     user_data.set(Some(user.clone()));
 
@@ -111,12 +116,16 @@ pub fn UserDemo(
                         result_str
                             .push_str(&format!("🎯 Accuracy: {:.2}%\n", statistics.hit_accuracy));
                         result_str.push_str(&format!(
-                            "🏆 Global Rank: #{}\n",
-                            statistics.global_rank.unwrap_or(0)
+                            "🏆 Global Rank: {}\n",
+                            statistics
+                                .global_rank
+                                .map_or_else(|| "N/A".to_string(), |rank| format!("#{rank}"))
                         ));
                         result_str.push_str(&format!(
-                            "🚩 Country Rank: #{}\n",
-                            statistics.country_rank.unwrap_or(0)
+                            "🚩 Country Rank: {}\n",
+                            statistics
+                                .country_rank
+                                .map_or_else(|| "N/A".to_string(), |rank| format!("#{rank}"))
                         ));
                         result_str.push_str(&format!("🎮 Play Count: {}\n", statistics.play_count));
                         result_str.push_str(&format!(
@@ -138,24 +147,8 @@ pub fn UserDemo(
         });
     };
 
-    let format_number = |num: Option<u32>| -> String {
-        match num {
-            Some(n) => n.to_string(),
-            None => "N/A".to_string(),
-        }
-    };
-
-    let format_date = |date: Option<String>| -> String {
-        match date {
-            Some(d) => d.chars().take(10).collect(), // Simple date formatting (YYYY-MM-DD)
-            None => "N/A".to_string(),
-        }
-    };
-
-    let format_playtime = |seconds: u32| -> String {
-        let hours = seconds / 3600;
-        format!("{}h", hours)
-    };
+    let format_number = format_optional_number;
+    let format_date = |date: Option<String>| format_date_prefix(date.as_deref());
 
     let get_mode_icon = |mode: Mode| -> String {
         match mode {
@@ -365,7 +358,7 @@ pub fn UserDemo(
                                                         </div>
                                                         <Show when=move || {
                                                             if let Some(u) = user_data.get() {
-                                                                u.statistics.as_ref().is_some() && u.statistics.as_ref().unwrap().global_rank.is_some()
+                                                                u.statistics.as_ref().is_some_and(|s| s.global_rank.is_some())
                                                             } else {
                                                                 false
                                                             }
@@ -375,7 +368,7 @@ pub fn UserDemo(
                                                                 <div class="text-3xl font-bold text-pink-600 dark:text-cyan-400">
                                                                     {"#"}{move || {
                                                                         if let Some(u) = user_data.get() {
-                                                                            format_number(u.statistics.as_ref().unwrap().global_rank)
+                                                                            format_number(u.statistics.as_ref().and_then(|s| s.global_rank))
                                                                         } else {
                                                                             "N/A".to_string()
                                                                         }
@@ -401,7 +394,7 @@ pub fn UserDemo(
                                                         <div class="text-2xl font-bold text-pink-600 dark:text-cyan-400">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    format!("{:.0}pp", u.statistics.as_ref().unwrap().pp)
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| format_pp(s.pp))
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -413,7 +406,7 @@ pub fn UserDemo(
                                                         <div class="text-2xl font-bold text-pink-600 dark:text-cyan-400">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    format!("{:.2}%", u.statistics.as_ref().unwrap().hit_accuracy)
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| format_accuracy(s.hit_accuracy))
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -425,7 +418,7 @@ pub fn UserDemo(
                                                         <div class="text-2xl font-bold text-pink-600 dark:text-cyan-400">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    format_number(Some(u.statistics.as_ref().unwrap().play_count))
+                                                                    format_number(u.statistics.as_ref().map(|s| s.play_count))
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -437,7 +430,7 @@ pub fn UserDemo(
                                                         <div class="text-2xl font-bold text-pink-600 dark:text-cyan-400">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    format_playtime(u.statistics.as_ref().unwrap().play_time)
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| format_playtime(s.play_time))
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -448,6 +441,15 @@ pub fn UserDemo(
                                             </Show>
                                         </div>
                                     </div>
+
+                                    // Explicit empty state when the API omits statistics.
+                                    <Show when=move || {
+                                        user_data.get().is_some_and(|u| u.statistics.is_none())
+                                    }>
+                                        <div class="p-4 text-sm rounded-lg border bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-200">
+                                            "Statistics are not available for this user or mode."
+                                        </div>
+                                    </Show>
 
                                     // Rank History
                                     <Show when=move || {
@@ -477,7 +479,7 @@ pub fn UserDemo(
                                                     <div class="text-xs text-gray-500 dark:text-slate-500 mt-1">
                                                         {move || {
                                                             if let Some(u) = user_data.get() {
-                                                                format!("Achieved on {}", format_date(u.rank_highest.as_ref().and_then(|r| Some(r.updated_at.clone()))))
+                                                                format!("Achieved on {}", format_date(u.rank_highest.as_ref().map(|r| r.updated_at.clone())))
                                                             } else {
                                                                 "N/A".to_string()
                                                             }
@@ -521,7 +523,7 @@ pub fn UserDemo(
                                                         <span class="text-lg font-bold text-pink-600 dark:text-cyan-400">
                                                             {"#"}{move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    format_number(u.statistics.as_ref().unwrap().global_rank)
+                                                                    format_number(u.statistics.as_ref().and_then(|s| s.global_rank))
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -533,7 +535,7 @@ pub fn UserDemo(
                                                         <span class="text-lg font-bold text-pink-600 dark:text-cyan-400">
                                                             {"#"}{move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    format_number(u.statistics.as_ref().unwrap().country_rank)
+                                                                    format_number(u.statistics.as_ref().and_then(|s| s.country_rank))
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -545,7 +547,7 @@ pub fn UserDemo(
                                                         <span class="text-lg font-bold text-pink-600 dark:text-cyan-400">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().level.current.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.level.current.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -557,7 +559,7 @@ pub fn UserDemo(
                                                         <span class="text-lg font-bold text-pink-600 dark:text-cyan-400">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    format!("{}%", u.statistics.as_ref().unwrap().level.progress)
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| format_progress(s.level.progress))
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -579,7 +581,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-700 dark:text-slate-300">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().grade_counts.ssh.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.grade_counts.ssh.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -591,7 +593,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-700 dark:text-slate-300">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().grade_counts.ss.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.grade_counts.ss.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -603,7 +605,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-600 dark:text-slate-400">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().grade_counts.sh.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.grade_counts.sh.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -615,7 +617,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-600 dark:text-slate-400">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().grade_counts.s.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.grade_counts.s.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -627,7 +629,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-700 dark:text-slate-300">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().grade_counts.a.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.grade_counts.a.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -649,7 +651,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-700 dark:text-slate-300">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().count_300.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.count_300.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -661,7 +663,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-700 dark:text-slate-300">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().count_100.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.count_100.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -673,7 +675,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-700 dark:text-slate-300">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().count_50.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.count_50.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -685,7 +687,7 @@ pub fn UserDemo(
                                                         <span class="text-gray-700 dark:text-slate-300">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().count_miss.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.count_miss.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -710,7 +712,7 @@ pub fn UserDemo(
                                                         <span class="font-mono text-gray-700 dark:text-slate-200">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().ranked_score.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.ranked_score.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -722,7 +724,7 @@ pub fn UserDemo(
                                                         <span class="font-mono text-gray-700 dark:text-slate-200">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().total_score.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.total_score.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -734,7 +736,7 @@ pub fn UserDemo(
                                                         <span class="font-mono text-gray-700 dark:text-slate-200">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().total_hits.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.total_hits.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -746,7 +748,7 @@ pub fn UserDemo(
                                                         <span class="font-mono text-gray-700 dark:text-slate-200">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().maximum_combo.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.maximum_combo.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -758,7 +760,7 @@ pub fn UserDemo(
                                                         <span class="font-mono text-gray-700 dark:text-slate-200">
                                                             {move || {
                                                                 if let Some(u) = user_data.get() {
-                                                                    u.statistics.as_ref().unwrap().replays_watched_by_others.to_string()
+                                                                    u.statistics.as_ref().map_or_else(|| "N/A".to_string(), |s| s.replays_watched_by_others.to_string())
                                                                 } else {
                                                                     "N/A".to_string()
                                                                 }
@@ -828,7 +830,7 @@ pub fn UserDemo(
                     <li>"• When one search field is filled, the other is automatically disabled"</li>
                     <li>"• Displays comprehensive profile information and statistics"</li>
                     <li>"• Shows rankings, grades, hit distribution, and more"</li>
-                    <li>"• CORS proxy is used: https://osynic-cors.deno.dev"</li>
+                    <li>"• Requests use the CORS proxy configured for this build."</li>
                 </ul>
             </div>
         </div>
