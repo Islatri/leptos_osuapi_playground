@@ -74,7 +74,7 @@ pub fn UserBestDemo(
 
         spawn_local(async move {
             let client = OsynicOsuApiV1GlooClient::new(key);
-            client.set_proxy_url("https://osynic-cors.deno.dev/".to_string());
+            client.set_proxy_url(crate::config::proxy_url().to_string());
             let params = GetUserBestParams::default()
                 .user(user)
                 .mode(selected_mode)
@@ -99,21 +99,21 @@ pub fn UserBestDemo(
                             result_str.push_str(
                                 &best_play_template.replace("{$index}", &(idx + 1).to_string()),
                             );
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Beatmap ID
                             result_str
                                 .push_str(&beatmap_id_template.replace("{$id}", &best.beatmap_id));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Score
                             result_str.push_str(&score_template.replace("{$score}", &best.score));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Combo
                             result_str
                                 .push_str(&combo_template.replace("{$combo}", &best.maxcombo));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Accuracy hits
                             let hits = accuracy_hits_template
@@ -122,24 +122,24 @@ pub fn UserBestDemo(
                                 .replace("{$c50}", &best.count50)
                                 .replace("{$miss}", &best.countmiss);
                             result_str.push_str(&hits);
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Rank
                             result_str.push_str(&rank_template.replace("{$rank}", &best.rank));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Mods
                             result_str
                                 .push_str(&mods_template.replace("{$mods}", &best.enabled_mods));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // PP
                             result_str.push_str(&pp_template.replace("{$pp}", &best.pp));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Date
                             result_str.push_str(&date_template.replace("{$date}", &best.date));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Perfect combo
                             let perfect_status = if best.perfect == "1" { "Yes" } else { "No" };

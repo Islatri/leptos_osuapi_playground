@@ -46,7 +46,7 @@ pub fn ApiV2Demo() -> impl IntoView {
                                 <User size=16 />
                                 "My Profile"
                             </button>
-                            
+
                             <button
                                 on:click=move |_| set_active_tab.set("user")
                                 class=move || {
@@ -102,7 +102,7 @@ pub fn ApiV2Demo() -> impl IntoView {
                                 </Show>
                             </div>
                         </Show>
-                        
+
                         // Tab Content
                         <Show when=move || active_tab.get() == "user">
                             <div>
@@ -134,7 +134,7 @@ pub fn ApiV2Demo() -> impl IntoView {
                             </div>
                         </Show>
 
-                        
+
                     </div>
                 </div>
             </Show>

@@ -61,7 +61,7 @@ pub fn BeatmapDemo(
 
         spawn_local(async move {
             let client = OsynicOsuApiV1GlooClient::new(key);
-            client.set_proxy_url("https://osynic-cors.deno.dev/".to_string());
+            client.set_proxy_url(crate::config::proxy_url().to_string());
             let params = GetBeatmapsParams::default().sid(id);
 
             match client.beatmap.get_beatmaps(params).await {
@@ -77,20 +77,20 @@ pub fn BeatmapDemo(
                             let beatmap_num =
                                 beatmap_number_template.replace("{$number}", &(i + 1).to_string());
                             result_str.push_str(&beatmap_num);
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             result_str
                                 .push_str(&title_template.replace("{$title}", &beatmap.title));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
                             result_str
                                 .push_str(&artist_template.replace("{$artist}", &beatmap.artist));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
                             result_str.push_str(
                                 &version_template.replace("{$version}", &beatmap.version),
                             );
-                            result_str.push_str("\n");
+                            result_str.push('\n');
                             result_str.push_str(&bpm_template.replace("{$bpm}", &beatmap.bpm));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             let stars_formatted = format!("{:.2}", beatmap.difficultyrating);
                             result_str

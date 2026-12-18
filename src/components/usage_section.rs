@@ -73,7 +73,7 @@ CODE="your code" # Authorization Code Grant"#}
                             <pre class="overflow-x-auto p-5 text-sm text-gray-300">
                                 <code>
                                     {r#"[dependencies]
-osynic_osuapi = "0.1.8"
+osynic_osuapi = "0.1.12"
 # Default features are ["v1", "v2", "not-wasm"]"#}
                                 </code>
                             </pre>
@@ -109,20 +109,20 @@ use osynic_osuapi::v2::interface::users::IUsers;
 #[tokio::main]
 async fn main() -> Result<()> {
     dotenvy::dotenv().ok();
-    let client_id = std::env::var("CLIENT_ID").expect("CLIENT_ID not set");
-    let client_secret = std::env::var("CLIENT_SECRET").expect("CLIENT_SECRET not set");
+    let client_id = std::env::var("CLIENT_ID").map_err(|_| "CLIENT_ID not set")?;
+    let client_secret = std::env::var("CLIENT_SECRET").map_err(|_| "CLIENT_SECRET not set")?;
     let client = OsynicOsuApiV2Client::default();
     let token = client
         .oauth
         .get_token_without_code(client_id.parse()?, &client_secret)
         .await?;
-    println!("{:?}", token);
+    println!("token_type={}, expires_in={}", token.token_type, token.expires_in);
 
     let peppy = client
         .users
         .get_user_by_username("peppy", None, None)
         .await?;
-    println!("{:?}", peppy);
+    println!("Fetched user {} ({})", peppy.username, peppy.id);
     Ok(())
 }"#}
                                 </code>

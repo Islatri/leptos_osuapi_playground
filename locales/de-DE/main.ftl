@@ -135,7 +135,7 @@ api-demo-account-settings = osu! Kontoeinstellungen
 api-demo-api-section = und scrollen Sie nach unten zum Abschnitt "Legacy API", um einen zu beantragen.
 api-demo-label-api-key = API-Schlüssel
 api-demo-input-placeholder = Geben Sie Ihren osu! API-Schlüssel ein
-api-demo-key-security = Der Schlüssel wird nur in Ihrem Browser verwendet und nicht an andere Orte übertragen.
+api-demo-key-security = Ihr API-Schlüssel bleibt nur im Speicher dieser Seite und wird nicht im Browser gespeichert. Anfragen werden über den konfigurierten CORS-Proxy an osu! weitergeleitet. Verwenden Sie daher einen eigenen Demo-Schlüssel und kein Produktivgeheimnis.
 
 
 # API Demo Additional Elements

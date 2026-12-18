@@ -59,6 +59,8 @@ pub fn ApiV1Demo() -> impl IntoView {
                             <input
                                 type="password"
                                 id="api_key"
+                                autocomplete="off"
+                                spellcheck="false"
                                 class="py-2 px-4 w-full text-gray-800 bg-white rounded-lg border border-gray-300 transition-all duration-200 dark:text-gray-100 dark:bg-gray-700 dark:border-gray-600 focus:border-transparent focus:ring-2 focus:ring-pink-500"
                                 placeholder=move || tr!("api-demo-input-placeholder")
                                 on:input=handle_api_key_input

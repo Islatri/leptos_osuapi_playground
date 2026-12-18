@@ -133,7 +133,7 @@ api-demo-account-settings = osu! account settings
 api-demo-api-section = page in the Legacy API section.
 api-demo-label-api-key = API Key
 api-demo-input-placeholder = Enter your osu! API key
-api-demo-key-security = The key is only used in your browser and is not transmitted elsewhere.
+api-demo-key-security = Your API key stays in this page's memory and is not saved to browser storage. Requests are forwarded through the configured CORS proxy to osu!, so use a dedicated demo key and not a production secret.
 
 
 # API Demo Additional Elements

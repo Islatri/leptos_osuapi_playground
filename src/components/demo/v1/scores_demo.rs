@@ -79,7 +79,7 @@ pub fn ScoresDemo(
 
         spawn_local(async move {
             let client = OsynicOsuApiV1GlooClient::new(key);
-            client.set_proxy_url("https://osynic-cors.deno.dev/".to_string());
+            client.set_proxy_url(crate::config::proxy_url().to_string());
 
             let mut params = GetScoresParams::default()
                 .beatmap_id(bid)
@@ -110,22 +110,22 @@ pub fn ScoresDemo(
                             result_str.push_str(
                                 &score_number_template.replace("{$number}", &(idx + 1).to_string()),
                             );
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Username
                             result_str.push_str(
                                 &username_template.replace("{$username}", &score.username),
                             );
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Score
                             result_str.push_str(&score_template.replace("{$score}", &score.score));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Combo
                             result_str
                                 .push_str(&combo_template.replace("{$combo}", &score.maxcombo));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Accuracy hits
                             let hits = accuracy_hits_template
@@ -134,30 +134,30 @@ pub fn ScoresDemo(
                                 .replace("{$c50}", &score.count50)
                                 .replace("{$miss}", &score.countmiss);
                             result_str.push_str(&hits);
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Rank
                             result_str.push_str(&rank_template.replace("{$rank}", &score.rank));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Mods
                             result_str
                                 .push_str(&mods_template.replace("{$mods}", &score.enabled_mods));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // PP
                             result_str.push_str(&pp_template.replace("{$pp}", &score.pp));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Date
                             result_str.push_str(&date_template.replace("{$date}", &score.date));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Perfect combo
                             let perfect_status = if score.perfect == "1" { "Yes" } else { "No" };
                             result_str
                                 .push_str(&perfect_template.replace("{$perfect}", perfect_status));
-                            result_str.push_str("\n");
+                            result_str.push('\n');
 
                             // Replay available
                             let replay_status = if score.replay_available == "1" {

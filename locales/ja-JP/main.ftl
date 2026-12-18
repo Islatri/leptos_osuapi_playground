@@ -135,7 +135,7 @@ api-demo-account-settings = osu!個人設定ページ
 api-demo-api-section = の下部にある「旧バージョンAPI」セクションから申請できます。
 api-demo-label-api-key = APIキー
 api-demo-input-placeholder = osu! APIキーを入力してください
-api-demo-key-security = キーはお使いのブラウザ内でのみ使用され、他の場所に送信されません。
+api-demo-key-security = API キーはこのページのメモリ内にのみ保持され、ブラウザーストレージには保存されません。リクエストは設定済みの CORS プロキシ経由で osu! に転送されるため、本番用の秘密鍵ではなく専用のデモ用キーを使用してください。
 
 
 # API Demo Additional Elements

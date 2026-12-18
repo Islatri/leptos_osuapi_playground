@@ -135,7 +135,7 @@ api-demo-account-settings = votre page de paramètres osu!
 api-demo-api-section = et faites défiler jusqu'à la section "API héritée" pour en demander une.
 api-demo-label-api-key = Clé API
 api-demo-input-placeholder = Entrez votre clé API osu!
-api-demo-key-security = La clé n'est utilisée que dans votre navigateur et n'est pas transmise ailleurs.
+api-demo-key-security = Votre clé API reste uniquement en mémoire dans cette page et n'est pas enregistrée dans le stockage du navigateur. Les requêtes sont relayées vers osu! via le proxy CORS configuré : utilisez une clé de démonstration dédiée, pas un secret de production.
 
 
 # API Demo Additional Elements

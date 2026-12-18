@@ -135,7 +135,7 @@ api-demo-account-settings = страницу настроек osu!
 api-demo-api-section = и прокрутите вниз до раздела "Устаревший API", чтобы запросить ключ.
 api-demo-label-api-key = Ключ API
 api-demo-input-placeholder = Введите ваш ключ osu! API
-api-demo-key-security = Ключ используется только в вашем браузере и не передается куда-либо еще.
+api-demo-key-security = API-ключ хранится только в памяти этой страницы и не сохраняется в браузере. Запросы передаются в osu! через настроенный CORS-прокси, поэтому используйте отдельный демонстрационный ключ, а не рабочий секрет.
 
 
 # API Demo Additional Elements

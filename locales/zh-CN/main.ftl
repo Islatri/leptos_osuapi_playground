@@ -135,7 +135,7 @@ api-demo-account-settings = osu! 个人设置页
 api-demo-api-section = 翻到下面的 旧版本API 申请一个即可.
 api-demo-label-api-key = API 密钥
 api-demo-input-placeholder = 输入您的 osu! API 密钥
-api-demo-key-security = 密钥只在您的浏览器中使用, 不会传输到其他地方.
+api-demo-key-security = API Key 只保存在当前页面的内存中，不会写入浏览器存储。请求会经配置的 CORS 代理转发到 osu!，请使用专用演示密钥，不要填写生产密钥。
 
 
 # API Demo Additional Elements

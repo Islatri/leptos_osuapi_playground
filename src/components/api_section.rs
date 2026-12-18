@@ -3,7 +3,8 @@ use leptos::*;
 use leptos_fluent::tr;
 use lucide_leptos::{
     Award, Bell, BookCopy, Calendar, ChartBarBig, FileText, History, House, Layers, Lock,
-    MessageSquare, MessageSquareText, Music, Newspaper, Star, Trophy, User, Users, UserCheck, UsersRound,
+    MessageSquare, MessageSquareText, Music, Newspaper, Star, Trophy, User, UserCheck, Users,
+    UsersRound,
 };
 
 #[component]

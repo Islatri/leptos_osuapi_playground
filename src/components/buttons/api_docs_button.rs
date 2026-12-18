@@ -1,4 +1,4 @@
-use leptos::prelude::{ClassAttribute, ElementChild, CollectView};
+use leptos::prelude::{ClassAttribute, CollectView, ElementChild};
 use leptos::*;
 use leptos_fluent::tr;
 use lucide_leptos::BookOpen;

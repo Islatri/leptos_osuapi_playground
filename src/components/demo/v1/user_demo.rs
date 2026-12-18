@@ -65,7 +65,7 @@ pub fn UserDemo(
 
         spawn_local(async move {
             let client = OsynicOsuApiV1GlooClient::new(key);
-            client.set_proxy_url("https://osynic-cors.deno.dev/".to_string());
+            client.set_proxy_url(crate::config::proxy_url().to_string());
             let params = GetUserParams::default().user(user);
 
             match client.user.get_user(params).await {
@@ -81,30 +81,30 @@ pub fn UserDemo(
 
                         result_str
                             .push_str(&username_template.replace("{$username}", &user.username));
-                        result_str.push_str("\n");
+                        result_str.push('\n');
                         result_str.push_str(&user_id_template.replace("{$id}", &user.user_id));
-                        result_str.push_str("\n");
+                        result_str.push('\n');
                         result_str.push_str(&country_template.replace("{$country}", &user.country));
-                        result_str.push_str("\n");
+                        result_str.push('\n');
 
                         let pp_formatted = format!("{:.2}", user.pp_raw);
                         result_str.push_str(&pp_template.replace("{$pp}", &pp_formatted));
-                        result_str.push_str("\n");
+                        result_str.push('\n');
 
                         let accuracy_formatted = format!("{:.2}", user.accuracy);
                         result_str.push_str(
                             &accuracy_template.replace("{$accuracy}", &accuracy_formatted),
                         );
-                        result_str.push_str("\n");
+                        result_str.push('\n');
 
                         result_str
                             .push_str(&global_rank_template.replace("{$rank}", &user.pp_rank));
-                        result_str.push_str("\n");
+                        result_str.push('\n');
                         result_str.push_str(
                             &country_rank_template
                                 .replace("{$country_rank}", &user.pp_country_rank),
                         );
-                        result_str.push_str("\n");
+                        result_str.push('\n');
                         result_str
                             .push_str(&playcount_template.replace("{$count}", &user.playcount));
 
