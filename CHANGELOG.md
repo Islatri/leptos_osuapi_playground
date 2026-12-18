@@ -24,6 +24,7 @@
 - 更正 7 个 locale 中“API Key 不会传输到其他地方”的不实提示，并在输入框关闭自动填充与拼写检查（#3）。
 - 清除 V1 展示代码中的单字符 `push_str`、冗余 `format!` 等 42 项 Clippy 基线错误（#5）。
 - 修正 Cargo 包描述、仓库地址与 `publish` 状态，删除应用内示例的令牌 Debug 输出与 `.expect`（#6）。
+- 修复 `index.html` 的 favicon 指向不存在路径导致的首页 404 控制台错误（#13）。
 
 ### Removed
 
