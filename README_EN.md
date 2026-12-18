@@ -1,178 +1,127 @@
-<!-- markdownlint-disable MD033 MD041 MD045 MD026 -->
-[![OSUAPIV1EN.png](https://s2.loli.net/2025/11/05/qTHoNL69icrlJgA.png)](https://osynic-osuapi.deno.dev/)
-<h1 align="center" tabindex="-1" class="heading-element" dir="auto">LeptosOsuapiPlayground</h1>
+# LeptosOsuapiPlayground
 
-<p align="center">
-  <a href="https://www.rust-lang.org/" target="_blank"><img src="https://img.shields.io/badge/Rust-1.85%2B-blue"/></a>
-  <a href="https://crates.io/crates/osynic_osuapi" target="_blank"><img src="https://img.shields.io/crates/v/osynic_osuapi"/></a>
-  <a href="https://docs.rs/osynic_osuapi" target="_blank"><img src="https://img.shields.io/docsrs/osynic_osuapi/0.1.0"/></a>
-  <a href="https://osynic-osuapi.deno.dev" target="_blank"><img src="https://img.shields.io/badge/Deno-white?logo=deno&logoColor=black"/></a>
-  <a href="https://github.com/islatri/leptos_osuapi_playground" target="_blank"><img src="https://img.shields.io/badge/License-MIT-green.svg"/></a>
-  <a href="https://discord.gg/DRnZSES3BC" target="_blank"><img src="https://img.shields.io/badge/chat-discord-7289da.svg"/></a>
-  <a href="https://github.com/osynicite" target="_blank"><img src="https://img.shields.io/badge/buy%20me-a%20coffee-orange.svg?style=flat-square"/></a>
+[![CI](https://github.com/Islatri/leptos_osuapi_playground/actions/workflows/ci.yml/badge.svg)](https://github.com/Islatri/leptos_osuapi_playground/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-</p>
+English · [中文](README.md)
 
-<p align="center">
-    Beautiful, modern OsynicOsuapi demo website, developed with the Leptos framework
-</p>
+LeptosOsuapiPlayground is a browser playground for
+[osynic_osuapi](https://github.com/Osynicite/osynic_osuapi), written in Rust with Leptos (CSR)
+and WebAssembly. It demonstrates selected osu! API v1 and v2 workflows. It is not an official
+osu! product and is not the client library itself.
 
-<hr />
+## Supported scope
 
-[中文版本](README.md) | [English Version](README_EN.md)
+| Capability | Status | Notes |
+| --- | --- | --- |
+| osu! API v1 demos | WebAssembly | Beatmap, user, recent, best-score and score queries; requires an API Key and a CORS proxy |
+| osu! API v2 OAuth | WebAssembly | Authorization-code callback; tokens stay in the current tab's `sessionStorage`, with no refresh-token flow |
+| osu! API v2 profiles | WebAssembly | Current user and lookup by ID or username; a missing `statistics` field shows an empty state |
+| Multilingual UI | WebAssembly | Seven locales; parts of the V2 demo still use English copy |
+| Automated deployment | Paused | The legacy Deno Deploy Classic workflow was removed; see [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) for hosting migration |
 
-# 🎮 LeptosOsuapiPlayground
+This is a static frontend with no resident backend. V1 requests depend on an osu! API CORS
+proxy; V2 requests depend on configured OAuth redirect and proxy services. The repository keeps
+legacy demo defaults only for compatibility; replace them with reachable services before
+deploying. A browser cannot keep an OAuth Client Secret confidential, so this app never asks
+for or submits one.
 
-## 📋 Project Introduction
+## Requirements
 
-LeptosOsuapiPlayground is a modern web application developed using the Rust Leptos framework, showcasing the features and usage of the [OsynicOsuapi](https://github.com/osynicite/osynic_osuapi) library. Through WebAssembly (WASM) technology, OsynicOsuapi can interact directly with the osu! API in the browser without requiring a backend server to process requests.
-
-Obviously, due to CORS issues, directly using the V1 API in the browser without a proxy would encounter cross-origin problems (since WASM requests are sent from the browser frontend). Therefore, a proxy server [osynic-cors.deno.dev](https://osynic-cors.deno.dev) has been set up using [Deno](https://deno.dev) to work with the WASM client's `proxy_url` feature to enable proxied requests.
-
-Currently, the website is deployed on [Deno](https://deno.dev) at [osynic-osuapi.deno.dev](https://osynic-osuapi.deno.dev/), supporting multiple languages including Chinese, Japanese, Korean, German, French, Russian, English, and more.
-
-This project serves not only as a practical example of the OsynicOsuapi library but also as an excellent resource for learning Rust, Leptos, and WASM technologies.
-
-## ✨ Features
-
-- **🚀 High Performance**: Built on Rust, providing exceptional performance and memory safety
-- **🛡️ Type Safety**: Leveraging Rust's strong type system to catch errors at compile time
-- **🌐 WASM Compatible**: Runs directly in the browser without requiring a backend service
-- **📊 Complete API Support**: Supports most endpoints from both osu! API v1 and v2
-- **📱 Responsive Design**: Beautiful interface that adapts to various screen sizes
-- **⚡ Live Demonstrations**: Provides real-time API request and response demonstrations
-
-## 🚀 Quick Start
-
-### 🌐 Online Experience
-
-Visit [https://osynic-osuapi.deno.dev](https://osynic-osuapi.deno.dev) to immediately experience the LeptosOsuapiPlayground.
-
-You'll need your own osu! API key to use the demo features. If you don't have one, you can apply for one in the "Legacy API" section of your [osu! personal settings page](https://osu.ppy.sh/home/account/edit).
-
-### 💻 Local Setup
+- Rust 1.85 or newer (edition 2024; the project MSRV is 1.85.0).
+- The `wasm32-unknown-unknown` target.
+- Trunk 0.21.14 or a compatible version.
 
 ```bash
-# Clone the repository
-git clone https://github.com/Islatri/leptos_osuapi_playground.git
-cd leptos_osuapi_playground
-
-# Install dependencies (requires Rust and Cargo)
-cargo install trunk
 rustup target add wasm32-unknown-unknown
+cargo install trunk --version 0.21.14 --locked
+```
 
-# Start the development server
+## Project structure
+
+```text
+src/
+  app.rs              Page entry and section composition
+  auth.rs             OAuth callback parsing and session expiry
+  config.rs           Build-time endpoint configuration
+  display.rs          Profile formatting helpers
+  components/         Demo components, OAuth panel and UI sections
+  layouts/ stores/    Layouts and theme settings
+locales/              Seven Fluent translation files
+scripts/              Documentation validation script
+public/               Static source assets
+```
+
+## Run locally
+
+```bash
 trunk serve
 ```
 
-Then visit `http://localhost:1420` in your browser.
-
-## 📂 Project Structure
+Open `http://localhost:1420`. For a production static bundle, run:
 
 ```bash
-leptos_osuapi_playground/
-├── src/                    # Source code directory
-│   ├── components/         # UI components
-│   ├── layouts/            # Layout components
-│   ├── stores/             # State management
-│   ├── i18n.rs             # Internationalization file
-│   ├── main.rs             # Application entry
-│   ├── index.css           # Global styles
-│   └── app.rs              # Main application component
-├── public/                 # Static resources
-├── locales/                # Translation files (.ftl)
-├── tailwind.config.js      # Tailwind CSS configuration
-├── Cargo.toml              # Project configuration
-├── Trunk.toml              # Trunk configuration
-├── index.html              # HTML entry
-└── README.md               # Project documentation
+trunk build --release --locked
 ```
 
-## 🔍 API Demo Features
+The output is written to the Git-ignored `dist/` directory and can be served by any static file
+server. The project has no server entrypoint and no longer uses `serve.js`.
 
-LeptosOsuapiPlayground provides two main API query features:
+## Deployment configuration
 
-### 🎵 Beatmap Queries
+These variables are read while compiling the WASM bundle; rebuild after changing them.
 
-Enter a beatmap set ID to get detailed information about that beatmap set, including:
-
-- Title and artist
-- Difficulty names and star ratings
-- Technical information such as BPM
-
-### 👤 User Queries
-
-Enter a username or user ID to get detailed information about that user, including:
-
-- Username and user ID
-- Country and ranking
-- PP value and accuracy
-- Play count and other statistics
-
-## 🛠️ Local Development
-
-### 📋 Prerequisites
-
-- Rust toolchain (1.85+)
-- trunk (for packaging WASM applications)
-- wasm32-unknown-unknown target
-
-### ⚙️ Environment Setup
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `OSYNIC_OSU_CLIENT_ID` | Client ID of the osu! OAuth application | Legacy demo value `45458` |
+| `OSYNIC_OSU_OAUTH_REDIRECT_URI` | OAuth redirect URI | Legacy demo URL `https://osynic-oauth.deno.dev/callback` |
+| `OSYNIC_OSU_PROXY_URL` | CORS proxy prefix | Legacy demo URL `https://osynic-cors.deno.dev/` |
 
 ```bash
-rustup default stable
-rustup target add wasm32-unknown-unknown
-cargo install trunk
+OSYNIC_OSU_CLIENT_ID=your_client_id \
+OSYNIC_OSU_OAUTH_REDIRECT_URI=https://example.org/callback \
+OSYNIC_OSU_PROXY_URL=https://proxy.example.org/ \
+trunk build --release --locked
 ```
 
-### 🔧 Development Mode
+## Usage conventions
+
+- The V1 API Key stays in current-page memory and is not written to browser storage; requests
+  are forwarded through the CORS proxy to osu!, so use a dedicated demo Key rather than a
+  production secret.
+- OAuth callback fragments are decoded as `application/x-www-form-urlencoded`; error callbacks
+  and expired sessions explain the problem and ask for re-authorization.
+- Tokens have a 60-second expiry safety margin; future timestamps, empty tokens and invalid
+  `expires_in` values are rejected.
+- This demo does not perform automatic token refresh and never handles a Client Secret in the
+  browser.
+- User profiles come directly from osu! API responses. Missing fields render as an empty state
+  or `N/A`; do not treat them as a complete data model.
+- Upstream 0.1.12 does not URL-encode the username path segment yet; usernames with spaces or
+  reserved characters may fail, so prefer a numeric user ID.
+
+## Development
 
 ```bash
-trunk serve --open
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --all-features --locked
+cargo check --all-features --locked --target wasm32-unknown-unknown
+trunk build --release --locked
+python scripts/validate-docs.py
 ```
 
-### 📦 Build Production Version
+Run MSRV verification with `cargo +1.85.0 test --all-features --locked`. CI runs the same gates
+on stable, MSRV 1.85.0 and the WASM/Trunk target.
 
-```bash
-trunk build --release
-```
+- Contribution workflow: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Coding-agent guidance: [AGENTS.md](AGENTS.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Upstream client: [Osynicite/osynic_osuapi](https://github.com/Osynicite/osynic_osuapi)
 
-## 💻 Technology Stack
+## Credits and license
 
-- [🦀 Rust](https://www.rust-lang.org/) - Systems programming language
-- [🔄 Leptos](https://github.com/leptos-rs/leptos) - Rust frontend framework
-- [⚡ WebAssembly (WASM)](https://webassembly.org/) - Binary format that runs in browsers
-- [🎮 OsynicOsuapi](https://github.com/osynicite/osynic_osuapi) - Rust osu! API client
-- [🌐 LeptosFluent](https://github.com/mondeja/leptos-fluent) - Internationalization framework
+This project uses [osynic_osuapi](https://crates.io/crates/osynic_osuapi), Leptos, Gloo and the
+Fluent ecosystem. osu! is a trademark of ppy; this project is not affiliated with osu!.
 
-## 🤝 Contribution Guidelines
-
-We welcome contributions of all kinds! Please follow these steps to contribute:
-
-1. Fork this repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📜 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
-
-## ❤️ Acknowledgements
-
-- [osu!](https://osu.ppy.sh/) for providing the amazing game and API
-- Rust and Leptos communities for their continued support
-- All developers who have contributed to the project
-
-## ⚠️ Disclaimer
-
-LeptosOsuapiPlayground is an unofficial project not affiliated with osu! official. This project is for learning and demonstration purposes only.
-
----
-
-<div align="center">
-  <sub>Built with ❤️ by Islatri</sub>
-  <br>
-  <sub>© 2025 Osynicite. OsynicOsuapi and LeptosOsuapiPlayground are unofficial projects, not affiliated with osu! official.</sub>
-</div>
+This project is licensed under the [MIT License](LICENSE).

@@ -1,179 +1,119 @@
-<!-- markdownlint-disable MD033 MD041 MD045 MD026 -->
-[![OSUAPIV1CN.png](https://s2.loli.net/2025/11/05/ahR96WKd5u1UrVy.png)](https://osynic-osuapi.deno.dev/)
+# LeptosOsuapiPlayground
 
-<h1 align="center" tabindex="-1" class="heading-element" dir="auto">LeptosOsuapiPlayground</h1>
+[![CI](https://github.com/Islatri/leptos_osuapi_playground/actions/workflows/ci.yml/badge.svg)](https://github.com/Islatri/leptos_osuapi_playground/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-<p align="center">
-  <a href="https://www.rust-lang.org/" target="_blank"><img src="https://img.shields.io/badge/Rust-1.85%2B-blue"/></a>
-  <a href="https://crates.io/crates/osynic_osuapi" target="_blank"><img src="https://img.shields.io/crates/v/osynic_osuapi"/></a>
-  <a href="https://docs.rs/osynic_osuapi" target="_blank"><img src="https://img.shields.io/docsrs/osynic_osuapi/0.1.0"/></a>
-  <a href="https://osynic-osuapi.deno.dev" target="_blank"><img src="https://img.shields.io/badge/Deno-white?logo=deno&logoColor=black"/></a>
-  <a href="https://github.com/islatri/leptos_osuapi_playground" target="_blank"><img src="https://img.shields.io/badge/License-MIT-green.svg"/></a>
-  <a href="https://discord.gg/DRnZSES3BC" target="_blank"><img src="https://img.shields.io/badge/chat-discord-7289da.svg"/></a>
-  <a href="https://github.com/osynicite" target="_blank"><img src="https://img.shields.io/badge/buy%20me-a%20coffee-orange.svg?style=flat-square"/></a>
+[English](README_EN.md) · 中文
 
-</p>
+LeptosOsuapiPlayground 是用 Rust、Leptos（CSR）和 WebAssembly 编写的
+[osynic_osuapi](https://github.com/Osynicite/osynic_osuapi) 浏览器演示站。它展示 osu! API v1
+和 v2 的部分查询流程，不是 osu! 官方产品，也不是底层客户端库本身。
 
-<p align="center">
-    美观、现代化的 OsynicOsuapi 演示网站, 基于Leptos框架开发
-</p>
+## 支持范围
 
-<hr />
+| 能力 | 状态 | 说明 |
+| --- | --- | --- |
+| osu! API v1 演示 | WebAssembly | 谱面、用户、最近游玩、最佳成绩、成绩查询；需要 API Key 和 CORS 代理 |
+| osu! API v2 OAuth | WebAssembly | 授权码回调；令牌仅保存在当前标签页的 `sessionStorage`，不实现 refresh token 流程 |
+| osu! API v2 用户资料 | WebAssembly | 当前用户与按 ID/用户名查询；`statistics` 缺失时显示空状态 |
+| 多语言界面 | WebAssembly | 提供 7 个 locale；V2 演示区仍有部分英文文案 |
+| 自动部署 | 暂停 | 旧 Deno Deploy Classic 工作流已删除；新托管迁移见 [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) |
 
-[中文版本](README.md) | [English Version](README_EN.md)
+这是一个静态前端应用，不提供常驻后端。V1 请求依赖 osu! API 的 CORS 代理；V2 请求依赖
+OAuth 重定向服务与代理配置。仓库默认值仅保留旧演示地址，部署前必须替换为实际可用的服务。
+浏览器端不能安全保存 OAuth Client Secret，本应用不会要求填写或提交它。
 
-# 🎮 LeptosOsuapiPlayground
+## 环境要求
 
-## 📋 项目简介
-
-LeptosOsuapiPlayground 是一个基于 Rust Leptos 框架开发的现代化 Web 应用，它展示了 [OsynicOsuapi](https://github.com/osynicite/osynic_osuapi) 库的功能和用法。通过 WebAssembly (WASM) 技术，OsynicOsuapi 能够直接在浏览器中与 osu! API 进行交互，无需后端服务器处理请求。
-
-很显然，由于CORS的问题，不代理直接在浏览器中使用V1的API会遇到跨域问题（毕竟WASM部分是浏览器前端发的请求嘛），所以用[Deno](https://deno.dev)来搭建了一个中转服务器[osynic-cors.deno.dev](https://osynic-cors.deno.dev)，配合WASM客户端的`proxy_url`来实现代理请求；
-
-目前网站通过[Deno](https://deno.dev)部署在[osynic-osuapi.deno.dev](https://osynic-osuapi.deno.dev/)，支持中日韩德法俄英等多种语言；
-
-这个项目不仅是 OsynicOsuapi 库的一个实际应用示例，也是学习 Rust、Leptos 和 WASM 技术的绝佳资源。
-
-## ✨ 特性
-
-- **🚀 高性能**：基于 Rust 构建，提供卓越的性能和内存安全性
-- **🛡️ 类型安全**：利用 Rust 的强类型系统，在编译时捕获错误
-- **🌐 WASM 兼容**：直接在浏览器中运行，无需后端服务
-- **📊 完整 API 支持**：支持 osu! API v1 和 v2 的大多数端点
-- **📱 响应式设计**：适配各种屏幕尺寸的美观界面
-- **⚡ 实时演示**：提供实时 API 请求和响应展示
-
-## 🚀 快速开始
-
-### 🌐 在线体验
-
-访问 [https://osynic-osuapi.deno.dev](https://osynic-osuapi.deno.dev) 立即体验 LeptosOsuapiPlayground。
-
-您需要自己的 osu! API 密钥才能使用演示功能。如果没有，可以在 [osu! 个人设置页](https://osu.ppy.sh/home/account/edit) 的"旧版本API"部分申请一个。
-
-### 💻 本地运行
+- Rust 1.85 及以上（edition 2024，项目 MSRV 为 1.85.0）。
+- `wasm32-unknown-unknown` target。
+- Trunk 0.21.14 或兼容版本。
 
 ```bash
-# 克隆仓库
-git clone https://github.com/Islatri/leptos_osuapi_playground.git
-cd leptos_osuapi_playground
-
-# 安装依赖（需要 Rust 和 Cargo）
-cargo install trunk
 rustup target add wasm32-unknown-unknown
+cargo install trunk --version 0.21.14 --locked
+```
 
-# 启动开发服务器
+## 项目结构
+
+```text
+src/
+  app.rs              页面入口与区块组合
+  auth.rs             OAuth 回调解析、会话过期
+  config.rs           构建时端点配置
+  display.rs          资料展示格式化
+  components/         演示组件、OAuth 面板与界面区块
+  layouts/ stores/    布局与主题设置
+locales/              7 个 Fluent 翻译文件
+scripts/              文档校验脚本
+public/               静态源资源
+```
+
+## 本地运行
+
+```bash
 trunk serve
 ```
 
-然后在浏览器中访问 `http://localhost:1420` 即可。
-
-## 📂 项目结构
+打开 `http://localhost:1420`。生产静态产物使用：
 
 ```bash
-leptos_osuapi_playground/
-├── src/                    # 源代码目录
-│   ├── components/         # UI 组件
-│   ├── layouts/            # 布局组件
-│   ├── stores/             # 状态管理
-│   ├── i18n.rs             # 国际化文件
-│   ├── main.rs             # 应用入口
-│   ├── index.css           # 全局样式
-│   └── app.rs              # 主应用组件
-├── public/                 # 静态资源
-├── locales/                # 翻译文件 (.ftl)
-├── tailwind.config.js      # Tailwind CSS 配置
-├── Cargo.toml              # 项目配置
-├── Trunk.toml              # Trunk 配置
-├── index.html              # HTML 入口
-└── README.md               # 项目说明
+trunk build --release --locked
 ```
 
-## 🔍 API 演示功能
+产物位于被 Git 忽略的 `dist/` 目录，可部署到任意静态文件服务器。项目不包含服务端入口，
+也不需要 `serve.js`。
 
-LeptosOsuapiPlayground 提供了两种主要的 API 查询功能：
+## 部署配置
 
-### 🎵 谱面查询
+以下变量在编译 WASM 时读取；修改后需要重新构建。
 
-输入谱面集 ID，获取该谱面集的详细信息，包括：
-
-- 标题和艺术家
-- 难度名称和星级
-- BPM 等技术信息
-
-### 👤 用户查询
-
-输入用户名或用户 ID，获取该用户的详细信息，包括：
-
-- 用户名和用户 ID
-- 国家和排名
-- PP 值和准确度
-- 游戏次数等统计数据
-
-## 🛠️ 本地开发
-
-### 📋 前提条件
-
-- Rust 工具链 (1.85+)
-- trunk (用于打包 WASM 应用)
-- wasm32-unknown-unknown 目标
-
-### ⚙️ 环境设置
+| 变量 | 用途 | 默认值 |
+| --- | --- | --- |
+| `OSYNIC_OSU_CLIENT_ID` | osu! OAuth 应用的 Client ID | 旧演示值 `45458` |
+| `OSYNIC_OSU_OAUTH_REDIRECT_URI` | OAuth 回跳地址 | 旧演示地址 `https://osynic-oauth.deno.dev/callback` |
+| `OSYNIC_OSU_PROXY_URL` | CORS 代理前缀 | 旧演示地址 `https://osynic-cors.deno.dev/` |
 
 ```bash
-rustup default stable
-rustup target add wasm32-unknown-unknown
-cargo install trunk
+OSYNIC_OSU_CLIENT_ID=your_client_id \
+OSYNIC_OSU_OAUTH_REDIRECT_URI=https://example.org/callback \
+OSYNIC_OSU_PROXY_URL=https://proxy.example.org/ \
+trunk build --release --locked
 ```
 
-### 🔧 开发模式
+## 使用约定
+
+- V1 API Key 只保存在当前页面内存中，不写入浏览器存储；请求会经 CORS 代理转发到 osu!，
+  请使用专用演示 Key，不要填写生产密钥。
+- OAuth 回调 fragment 按 `application/x-www-form-urlencoded` 解码；错误回调与过期会话会
+  显示原因并要求重新授权。
+- 令牌带 60 秒过期余量；未来时间戳、空 token、非法 `expires_in` 都视为无效会话。
+- 本演示不实现自动刷新令牌，也不会在浏览器中处理 Client Secret。
+- 用户资料完全来自 osu! API 响应；字段缺失时展示空状态或 `N/A`，不要把它当作完整模型。
+- 上游 0.1.12 的用户名查询尚未对路径片段做 URL 编码；含空格或保留字符的用户名可能失败，优先使用数字用户 ID。
+
+## 开发
 
 ```bash
-trunk serve --open
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --all-features --locked
+cargo check --all-features --locked --target wasm32-unknown-unknown
+trunk build --release --locked
+python scripts/validate-docs.py
 ```
 
-### 📦 构建生产版本
+MSRV 验证使用 `cargo +1.85.0 test --all-features --locked`。CI 还会在稳定版、MSRV 1.85.0
+与 WASM/Trunk 目标上执行相同门禁。
 
-```bash
-trunk build --release
-```
+- 贡献流程：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 编码 Agent 指引：[AGENTS.md](AGENTS.md)
+- 变更记录：[CHANGELOG.md](CHANGELOG.md)
+- 上游客户端：[Osynicite/osynic_osuapi](https://github.com/Osynicite/osynic_osuapi)
 
-## 💻 技术栈
+## 致谢与许可
 
-- [🦀 Rust](https://www.rust-lang.org/) - 系统编程语言
-- [🔄 Leptos](https://github.com/leptos-rs/leptos) - Rust 前端框架
-- [⚡ WebAssembly (WASM)](https://webassembly.org/) - 浏览器中运行的二进制格式
-- [🎮 OsynicOsuapi](https://github.com/osynicite/osynic_osuapi) - Rust osu! API 客户端
-- [🌐 LeptosFluent](https://github.com/mondeja/leptos-fluent) - 国际化框架
+本项目使用 [osynic_osuapi](https://crates.io/crates/osynic_osuapi)、Leptos、Gloo 与
+Fluent 生态。osu! 是 ppy 的商标；本项目与 osu! 官方无关。
 
-## 🤝 贡献指南
-
-我们欢迎各种形式的贡献！请按照以下步骤参与：
-
-1. Fork 本仓库
-2. 创建您的特性分支 (`git checkout -b feature/amazing-feature`)
-3. 提交您的更改 (`git commit -m 'Add some amazing feature'`)
-4. 推送到分支 (`git push origin feature/amazing-feature`)
-5. 开启一个 Pull Request
-
-## 📜 许可证
-
-本项目采用 MIT 许可证 - 详情请参阅 [LICENSE](LICENSE) 文件
-
-## ❤️ 致谢
-
-- [osu!](https://osu.ppy.sh/) 提供精彩的游戏和 API
-- Rust 和 Leptos 社区的持续支持
-- 所有为项目做出贡献的开发者
-
-## ⚠️ 免责声明
-
-LeptosOsuapiPlayground 是非官方项目，与 osu! 官方无关。本项目仅用于学习和展示目的。
-
----
-
-<div align="center">
-  <sub>由 Islatri 用 ❤️ 构建</sub>
-  <br>
-  <sub>© 2025 Osynicite. OsynicOsuapi 和 LeptosOsuapiPlayground 是非官方项目, 与 osu! 官方无关.</sub>
-</div>
+本项目以 [MIT License](LICENSE) 开源。
