@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: osu! API 文档
+    url: https://osu.ppy.sh/docs/index.html
+    about: 提交参数、响应结构或端点问题前，先核对官方 API 文档。
+  - name: 贡献指南
+    url: https://github.com/Islatri/leptos_osuapi_playground/blob/master/CONTRIBUTING.md
+    about: 本地环境、质量门禁、离线测试规则与 PR 流程。
