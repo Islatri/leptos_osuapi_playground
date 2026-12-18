@@ -1150,9 +1150,9 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "lucide-leptos"
-version = "2.577.0"
+version = "3.63.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8925a33b3b8df77791e9d8358b8125eae59f629bf24470e0198e21cda35ef147"
+checksum = "661b2ffddfcdc941dd37d7b14316ebc3903c7b021711fb6b35b82e890df774bf"
 dependencies = [
  "leptos",
 ]
