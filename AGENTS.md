@@ -10,7 +10,7 @@
 - `src/display.rs`：用户资料数字、日期、时长格式化纯函数。
 - `src/config.rs`：构建时可覆盖的 Client ID、OAuth 回跳地址与 CORS 代理地址。
 - `src/i18n.rs`、`locales/`：Fluent 多语言资源，共 7 个 locale。
-- `scripts/validate-docs.py`：Markdown 链接、YAML、双语 README 与 locale 键一致性校验。
+- `scripts/validate-docs.py`、`scripts/deploy-deno.py`：文档校验与新 Deno Deploy 预构建上传。
 - `public/`：静态源资源；`dist/` 是 Trunk 生成物，已被 Git 忽略。
 - `README.md` 是中文主文档，`README_EN.md` 是已有英文镜像，两者必须同序同步。
 
@@ -54,5 +54,7 @@ python scripts/validate-docs.py
 - 先看 `git status`，不要覆盖用户未提交的改动；只暂存本任务文件。
 - 一个逻辑改动一个提交；Conventional Commits；提交/PR 引用对应 Issue，PR 用 `Fixes #N` 自动关闭。
 - 提交前运行 `git diff --check`、完整门禁和文档校验；推送后确认 CI 各 job 与注解。
-- 旧 Deno Deploy Classic workflow 已移除；不要在没有维护者授权与平台凭据时伪造新域名或宣称已上线。
-- 新托管迁移由 [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) 跟踪。
+- 旧 Deno Deploy Classic workflow 已移除；生产站点位于 `hakochest/osynic-osuapi`，由
+  `scripts/deploy-deno.py` 预构建上传 `dist/`。不要在没有维护者授权与平台凭据时伪造新域名或宣称已上线。
+- V2 OAuth 回跳后端的迁移（需要有效 Client Secret 与 osu! 回调登记）仍由
+  [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) 跟踪；不要在 README 中把它写成已可用。

@@ -17,10 +17,11 @@ LeptosOsuapiPlayground 是用 Rust、Leptos（CSR）和 WebAssembly 编写的
 | osu! API v2 OAuth | WebAssembly | 授权码回调；令牌仅保存在当前标签页的 `sessionStorage`，不实现 refresh token 流程 |
 | osu! API v2 用户资料 | WebAssembly | 当前用户与按 ID/用户名查询；`statistics` 缺失时显示空状态 |
 | 多语言界面 | WebAssembly | 提供 7 个 locale；V2 演示区仍有部分英文文案 |
-| 自动部署 | 暂停 | 旧 Deno Deploy Classic 工作流已删除；新托管迁移见 [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) |
+| 托管 | 已迁移 | 生产站点：<https://osynic-osuapi.hakochest.deno.net>；新 Deno Deploy 使用预构建静态上传，平台计划 2027-04 日落 |
 
-这是一个静态前端应用，不提供常驻后端。V1 请求依赖 osu! API 的 CORS 代理；V2 请求依赖
-OAuth 重定向服务与代理配置。仓库默认值仅保留旧演示地址，部署前必须替换为实际可用的服务。
+这是一个静态前端应用，不提供常驻后端。线上站点已经迁移到新 Deno Deploy，默认 CORS 代理为
+`https://osynic-cors-proxy.hakochest.deno.net/`。V2 的 OAuth 回跳后端仍需单独提供有效 Client
+Secret 并完成 osu! 应用回调登记，默认回跳地址只作兼容保留；部署前请通过环境变量替换。
 浏览器端不能安全保存 OAuth Client Secret，本应用不会要求填写或提交它。
 
 ## 环境要求
@@ -28,6 +29,7 @@ OAuth 重定向服务与代理配置。仓库默认值仅保留旧演示地址�
 - Rust 1.85 及以上（edition 2024，项目 MSRV 为 1.85.0）。
 - `wasm32-unknown-unknown` target。
 - Trunk 0.21.14 或兼容版本。
+- 仅在部署时需要 Deno 2.7+；登录方式为 `deno deploy` 交互登录或临时 `DENO_DEPLOY_TOKEN`。
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -45,7 +47,8 @@ src/
   components/         演示组件、OAuth 面板与界面区块
   layouts/ stores/    布局与主题设置
 locales/              7 个 Fluent 翻译文件
-scripts/              文档校验脚本
+deno.jsonc            新 Deno Deploy 的 org/app 配置
+scripts/              文档校验与预构建部署脚本
 public/               静态源资源
 ```
 
@@ -72,7 +75,7 @@ trunk build --release --locked
 | --- | --- | --- |
 | `OSYNIC_OSU_CLIENT_ID` | osu! OAuth 应用的 Client ID | 旧演示值 `45458` |
 | `OSYNIC_OSU_OAUTH_REDIRECT_URI` | OAuth 回跳地址 | 旧演示地址 `https://osynic-oauth.deno.dev/callback` |
-| `OSYNIC_OSU_PROXY_URL` | CORS 代理前缀 | 旧演示地址 `https://osynic-cors.deno.dev/` |
+| `OSYNIC_OSU_PROXY_URL` | CORS 代理前缀 | `https://osynic-cors-proxy.hakochest.deno.net/` |
 
 ```bash
 OSYNIC_OSU_CLIENT_ID=your_client_id \
@@ -80,6 +83,20 @@ OSYNIC_OSU_OAUTH_REDIRECT_URI=https://example.org/callback \
 OSYNIC_OSU_PROXY_URL=https://proxy.example.org/ \
 trunk build --release --locked
 ```
+
+## 部署到 Deno Deploy
+
+新 Deno Deploy 的构建环境不包含 Rust、Cargo 或 Trunk，因此本项目在本地构建，再上传预构建的
+`dist/`。部署脚本会把产物复制到仓库外的临时目录，避免 CLI 按 `.gitignore` 跳过 `dist/`。
+
+```bash
+python scripts/deploy-deno.py
+```
+
+脚本读取 [deno.jsonc](deno.jsonc) 中的 `hakochest/osynic-osuapi`，执行 release 构建、上传并确认
+revision 为 `routed`，最后请求生产 URL 验证 HTML。已有构建产物时可用 `--skip-build` 跳过
+Trunk；首次使用前需在交互终端完成 `deno deploy` 登录，或在当前进程设置临时
+`DENO_DEPLOY_TOKEN`。普通 CI 只跑质量门禁，不执行部署。
 
 ## 使用约定
 
@@ -91,6 +108,7 @@ trunk build --release --locked
 - 本演示不实现自动刷新令牌，也不会在浏览器中处理 Client Secret。
 - 用户资料完全来自 osu! API 响应；字段缺失时展示空状态或 `N/A`，不要把它当作完整模型。
 - 上游 0.1.12 的用户名查询尚未对路径片段做 URL 编码；含空格或保留字符的用户名可能失败，优先使用数字用户 ID。
+- 新 Deno Deploy 也计划在 2027-04 日落；`dist/` 保持可移植，不要把它当作永久托管方案。
 
 ## 开发
 

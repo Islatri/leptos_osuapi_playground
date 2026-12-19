@@ -8,6 +8,7 @@ description = "Leptos WebAssembly playground for the osynic_osuapi osu! API clie
 keywords = ["osynic", "osu", "osu!api", "wasm"]
 categories = ["games", "api-bindings"]
 license = "MIT"
+homepage = "https://osynic-osuapi.hakochest.deno.net"
 repository = "https://github.com/Islatri/leptos_osuapi_playground"
 publish = false
 
