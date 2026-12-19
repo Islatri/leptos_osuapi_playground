@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "deno.jsonc"
 DIST = ROOT / "dist"
+EXPECTED_TARGET = ("hakochest", "osynic-osuapi")
 
 
 def read_deploy_config() -> tuple[str, str]:
@@ -81,6 +82,11 @@ def main() -> int:
     args = parser.parse_args()
 
     org, app = read_deploy_config()
+    if (org, app) != EXPECTED_TARGET:
+        raise SystemExit(
+            f"deno.jsonc points at {org}/{app}, expected {EXPECTED_TARGET[0]}/{EXPECTED_TARGET[1]}; "
+            "restore the committed site target before deploying"
+        )
     config_snapshot = CONFIG_PATH.read_text(encoding="utf-8")
     env = os.environ.copy()
     # Trunk 0.21.14 treats NO_COLOR=1 as an invalid boolean; normalize it.
