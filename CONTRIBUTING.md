@@ -61,8 +61,9 @@ cargo +1.85.0 test --all-features --locked
 平台构建环境不含 Rust/Trunk，因此由 `scripts/deploy-deno.py` 在本地完成 release 构建后上传
 `dist/`（org/app 记录在 `deno.jsonc`）。部署前需通过交互式 `deno deploy` 登录或临时
 `DENO_DEPLOY_TOKEN` 授权；脚本会检查 revision 为 `routed` 并请求生产 URL。普通 PR 不执行
-部署，也不要声称未验证的线上结果。V2 OAuth 回跳后端的独立迁移仍由
-[Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) 跟踪。
+部署，也不要声称未验证的线上结果。V2 OAuth 后端已迁移到
+`hakochest/osynic-oauth`，前端默认入口已切换；完整授权闭环仍要求 osu! 应用登记后端回调，
+由 [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) 跟踪。
 
 ## 代码风格
 

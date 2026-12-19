@@ -21,11 +21,13 @@ osu! product and is not the client library itself.
 | Hosting | Migrated | Production site: <https://osynic-osuapi.hakochest.deno.net>; new Deno Deploy uses prebuilt static uploads and is scheduled to sunset in April 2027 |
 
 This is a static frontend with no resident backend. The production site has been migrated to
-the new Deno Deploy, with `https://osynic-cors.hakochest.deno.net/` as the default CORS
-proxy. The V2 OAuth callback backend still needs its own valid Client Secret and a registered
-osu! application callback; the legacy callback default is kept only for compatibility and must
-be overridden for deployment. A browser cannot keep an OAuth Client Secret confidential, so this
-app never asks for or submits one.
+the new Deno Deploy, with `https://osynic-cors.hakochest.deno.net/` as the default CORS proxy
+and `https://osynic-oauth.hakochest.deno.net/auth` as the default OAuth entrypoint. The OAuth
+button opens that dedicated backend, which keeps the Client Secret, validates a signed state
+cookie, exchanges the code, and returns to this site through a URL fragment. A browser cannot
+keep an OAuth Client Secret confidential, so this app never asks for or submits one. A complete
+authorization still requires the backend callback
+`https://osynic-oauth.hakochest.deno.net/callback` to be registered for the osu! application.
 
 ## Requirements
 
@@ -76,13 +78,11 @@ These variables are read while compiling the WASM bundle; rebuild after changing
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `OSYNIC_OSU_CLIENT_ID` | Client ID of the osu! OAuth application | Legacy demo value `45458` |
-| `OSYNIC_OSU_OAUTH_REDIRECT_URI` | OAuth redirect URI | Legacy demo URL `https://osynic-oauth.deno.dev/callback` |
+| `OSYNIC_OSU_OAUTH_START_URL` | OAuth authorization entrypoint | `https://osynic-oauth.hakochest.deno.net/auth` |
 | `OSYNIC_OSU_PROXY_URL` | CORS proxy prefix | `https://osynic-cors.hakochest.deno.net/` |
 
 ```bash
-OSYNIC_OSU_CLIENT_ID=your_client_id \
-OSYNIC_OSU_OAUTH_REDIRECT_URI=https://example.org/callback \
+OSYNIC_OSU_OAUTH_START_URL=https://oauth.example.org/auth \
 OSYNIC_OSU_PROXY_URL=https://proxy.example.org/ \
 trunk build --release --locked
 ```

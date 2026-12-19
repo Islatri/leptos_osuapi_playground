@@ -8,7 +8,7 @@
 - `src/app.rs`、`src/layouts/`、`src/components/`：Leptos CSR 页面、布局与演示组件。
 - `src/auth.rs`：OAuth fragment 解析、会话过期与 `StoredOToken` 序列化，纯 Rust 可离线测试。
 - `src/display.rs`：用户资料数字、日期、时长格式化纯函数。
-- `src/config.rs`：构建时可覆盖的 Client ID、OAuth 回跳地址与 CORS 代理地址。
+- `src/config.rs`：构建时可覆盖的 OAuth 授权入口与 CORS 代理地址。
 - `src/i18n.rs`、`locales/`：Fluent 多语言资源，共 7 个 locale。
 - `scripts/validate-docs.py`、`scripts/deploy-deno.py`：文档校验与新 Deno Deploy 预构建上传。
 - `public/`：静态源资源；`dist/` 是 Trunk 生成物，已被 Git 忽略。
@@ -21,7 +21,7 @@
 3. OAuth 令牌只保存到 `sessionStorage`，恢复时必须通过 `token_is_fresh`（含 60 秒余量），未来时间戳视为无效。
 4. API 响应是不可信输入：不得对 `statistics`、用户资料或其他 `Option` 字段裸 `unwrap`；缺失字段显示空状态或 `N/A`。
 5. 新查询开始或失败时清空旧用户资料，避免把上一个响应展示在新错误下。
-6. 代理地址、OAuth 回跳地址、Client ID 只在 `src/config.rs` 维护，通过构建时环境变量覆盖。
+6. 代理地址与 OAuth 授权入口只在 `src/config.rs` 维护，通过构建时环境变量覆盖；Client ID 与回调 URI 由 OAuth 后端管理。
 7. 测试必须离线、合成、可重复；不得提交真实 token、真实 API 响应转储、`.env`、`dist/` 或 `target/`。
 8. 文档不写无依据的性能/兼容性承诺，不添加装饰性 emoji、HTML 居中或失效徽章；命令必须与 CI 一致。
 9. 不通过增加全局 `allow`、删除测试或跳过 CI job 来换取绿色。
@@ -56,5 +56,7 @@ python scripts/validate-docs.py
 - 提交前运行 `git diff --check`、完整门禁和文档校验；推送后确认 CI 各 job 与注解。
 - 旧 Deno Deploy Classic workflow 已移除；生产站点位于 `hakochest/osynic-osuapi`，由
   `scripts/deploy-deno.py` 预构建上传 `dist/`。不要在没有维护者授权与平台凭据时伪造新域名或宣称已上线。
-- V2 OAuth 回跳后端的迁移（需要有效 Client Secret 与 osu! 回调登记）仍由
-  [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) 跟踪；不要在 README 中把它写成已可用。
+- V2 OAuth 后端已迁移到 `hakochest/osynic-oauth`，前端默认入口为
+  `https://osynic-oauth.hakochest.deno.net/auth`。完整授权闭环仍要求登记后端回调
+  `https://osynic-oauth.hakochest.deno.net/callback`，由
+  [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) 继续跟踪；未完成真实授权验证前不要把整条流程写成已可用。

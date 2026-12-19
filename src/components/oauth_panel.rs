@@ -7,7 +7,7 @@ use web_sys::{Storage, window};
 use crate::auth::{
     OAuthFragment, StoredOToken, TOKEN_STORAGE_KEY, parse_oauth_fragment, stored_token_is_fresh,
 };
-use crate::config::{client_id, oauth_redirect_uri, proxy_url};
+use crate::config::{oauth_start_url, proxy_url};
 use osynic_osuapi::v2::model::oauth::structs::o_token::OToken;
 
 fn local_storage() -> Option<Storage> {
@@ -117,21 +117,7 @@ pub fn OAuthPanel(
     });
 
     // Computed auth URL
-    let auth_url = move || {
-        let client_id = client_id();
-        let redirect_uri = oauth_redirect_uri();
-        if client_id.is_empty() || redirect_uri.is_empty() {
-            return String::new();
-        }
-
-        let scopes = "public identify";
-        format!(
-            "https://osu.ppy.sh/oauth/authorize?client_id={}&redirect_uri={}&response_type=code&scope={}",
-            js_sys::encode_uri_component(client_id),
-            js_sys::encode_uri_component(redirect_uri),
-            js_sys::encode_uri_component(scopes)
-        )
-    };
+    let auth_url = move || oauth_start_url().to_string();
 
     let handle_auth = move |_| {
         let url = auth_url();
@@ -230,23 +216,12 @@ pub fn OAuthPanel(
                         <div class="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-slate-300">
-                                    "Client ID"
+                                    "OAuth Start URL"
                                 </label>
                                 <input
                                     type="text"
                                     readonly=true
-                                    value=client_id
-                                    class="py-2.5 px-4 w-full rounded-lg border bg-gray-50 dark:bg-slate-900 border-gray-300 dark:border-slate-700 text-gray-900 dark:text-slate-100"
-                                />
-                            </div>
-                            <div>
-                                <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-slate-300">
-                                    "Redirect URI"
-                                </label>
-                                <input
-                                    type="text"
-                                    readonly=true
-                                    value=oauth_redirect_uri
+                                    value=oauth_start_url
                                     class="py-2.5 px-4 w-full rounded-lg border bg-gray-50 dark:bg-slate-900 border-gray-300 dark:border-slate-700 text-gray-900 dark:text-slate-100"
                                 />
                             </div>

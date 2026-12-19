@@ -9,16 +9,17 @@
 - 新增 Cargo 与 GitHub Actions 的 Dependabot 周更配置，以及稳定版、MSRV、WASM/Trunk 的 CI 门禁。
 - 新增 `deno.jsonc` 与 `scripts/deploy-deno.py`：在新 Deno Deploy 创建 `hakochest/osynic-osuapi` 静态应用，生产 URL 为 <https://osynic-osuapi.hakochest.deno.net>；脚本在仓库外暂存 `dist/` 后上传，并验证 `routed` 与生产 HTML（#9）。
 - 迁移 CORS 代理到新 Deno Deploy 的 `hakochest/osynic-cors`（<https://osynic-cors.hakochest.deno.net/>）：原生 `Deno.serve` 通过平台 warmup，白名单限定为新前端域名；上游修复见 [deno_osynic_cors#2](https://github.com/Islatri/deno_osynic_cors/pull/2)。
+- OAuth 按钮改为打开新 Deno Deploy 后端 `https://osynic-oauth.hakochest.deno.net/auth`，由后端负责 Client Secret、state 校验与 token 交换，前端继续解析返回的 URL Fragment。
 
 ### Changed
 
 - OAuth 令牌从 `localStorage` 改为当前标签页的 `sessionStorage`，并显示过期或回调错误原因。
-- 代理地址、OAuth 回跳地址与 Client ID 统一由 `src/config.rs` 读取，可用构建时环境变量覆盖。
+- 代理地址与 OAuth 授权入口统一由 `src/config.rs` 读取，可用构建时环境变量覆盖。
 - 依赖来源改为 crates.io：`leptos-fluent` 固定到 `0.3.1`；`osynic_osuapi` 升级到 2026-12-18 发布的 `0.1.12`（OAuth 表单编码与错误处理修复），并更新锁文件中的安全修复版本。
 - 保留 `server_fn_macro 0.8.10` / `server_fn_macro_default 0.8.5` 与 `ignore 0.4.25` 的兼容性锁定，避免 proc-macro 的 syn 3 漂移和 MSRV 回退。
 - 中英文 README 统一为纯 Markdown、同序章节与支持范围矩阵。
 - 移除已失效的 Deno Deploy Classic workflow、`serve.js` 与 `.denoignore`；托管迁移改为 Issue 跟踪。
-- 默认 CORS 代理从旧 `osynic-cors.deno.dev` 更新为 `https://osynic-cors.hakochest.deno.net/`；OAuth 回跳默认值仍为旧地址，等待后端与 Client Secret 迁移。
+- 默认 CORS 代理从旧 `osynic-cors.deno.dev` 更新为 `https://osynic-cors.hakochest.deno.net/`；OAuth 默认入口从旧 `osynic-oauth.deno.dev` 切换到 `https://osynic-oauth.hakochest.deno.net/auth`，构建时变量改为 `OSYNIC_OSU_OAUTH_START_URL`。
 
 ### Fixed
 
