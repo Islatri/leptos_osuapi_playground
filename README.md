@@ -20,7 +20,7 @@ LeptosOsuapiPlayground 是用 Rust、Leptos（CSR）和 WebAssembly 编写的
 | 托管 | 已迁移 | 生产站点：<https://osynic-osuapi.hakochest.deno.net>；新 Deno Deploy 使用预构建静态上传，平台计划 2027-04 日落 |
 
 这是一个静态前端应用，不提供常驻后端。线上站点已经迁移到新 Deno Deploy，默认 CORS 代理为
-`https://osynic-cors-proxy.hakochest.deno.net/`。V2 的 OAuth 回跳后端仍需单独提供有效 Client
+`https://osynic-cors.hakochest.deno.net/`。V2 的 OAuth 回跳后端仍需单独提供有效 Client
 Secret 并完成 osu! 应用回调登记，默认回跳地址只作兼容保留；部署前请通过环境变量替换。
 浏览器端不能安全保存 OAuth Client Secret，本应用不会要求填写或提交它。
 
@@ -75,7 +75,7 @@ trunk build --release --locked
 | --- | --- | --- |
 | `OSYNIC_OSU_CLIENT_ID` | osu! OAuth 应用的 Client ID | 旧演示值 `45458` |
 | `OSYNIC_OSU_OAUTH_REDIRECT_URI` | OAuth 回跳地址 | 旧演示地址 `https://osynic-oauth.deno.dev/callback` |
-| `OSYNIC_OSU_PROXY_URL` | CORS 代理前缀 | `https://osynic-cors-proxy.hakochest.deno.net/` |
+| `OSYNIC_OSU_PROXY_URL` | CORS 代理前缀 | `https://osynic-cors.hakochest.deno.net/` |
 
 ```bash
 OSYNIC_OSU_CLIENT_ID=your_client_id \

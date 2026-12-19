@@ -5,7 +5,7 @@
 
 pub const DEFAULT_CLIENT_ID: &str = "45458";
 pub const DEFAULT_OAUTH_REDIRECT_URI: &str = "https://osynic-oauth.deno.dev/callback";
-pub const DEFAULT_PROXY_URL: &str = "https://osynic-cors-proxy.hakochest.deno.net/";
+pub const DEFAULT_PROXY_URL: &str = "https://osynic-cors.hakochest.deno.net/";
 
 fn non_empty(value: Option<&'static str>, fallback: &'static str) -> &'static str {
     value
