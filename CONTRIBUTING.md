@@ -57,8 +57,12 @@ cargo +1.85.0 test --all-features --locked
 ## 发布与部署
 
 本项目是 `publish = false` 的演示应用，不发布 crate。旧 Deno Deploy Classic workflow 与
-`serve.js` 已移除；新托管迁移与生产验证由 [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9)
-跟踪。普通 PR 不执行部署，也不要声称未验证的线上结果。
+`serve.js` 已移除，生产站点迁移到新 Deno Deploy：<https://osynic-osuapi.hakochest.deno.net>。
+平台构建环境不含 Rust/Trunk，因此由 `scripts/deploy-deno.py` 在本地完成 release 构建后上传
+`dist/`（org/app 记录在 `deno.jsonc`）。部署前需通过交互式 `deno deploy` 登录或临时
+`DENO_DEPLOY_TOKEN` 授权；脚本会检查 revision 为 `routed` 并请求生产 URL。普通 PR 不执行
+部署，也不要声称未验证的线上结果。V2 OAuth 回跳后端的独立迁移仍由
+[Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) 跟踪。
 
 ## 代码风格
 

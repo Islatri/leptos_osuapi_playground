@@ -1,0 +1,6 @@
+{
+  "deploy": {
+    "org": "hakochest",
+    "app": "osynic-osuapi"
+  }
+}

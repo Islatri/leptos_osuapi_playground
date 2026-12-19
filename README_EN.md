@@ -18,19 +18,21 @@ osu! product and is not the client library itself.
 | osu! API v2 OAuth | WebAssembly | Authorization-code callback; tokens stay in the current tab's `sessionStorage`, with no refresh-token flow |
 | osu! API v2 profiles | WebAssembly | Current user and lookup by ID or username; a missing `statistics` field shows an empty state |
 | Multilingual UI | WebAssembly | Seven locales; parts of the V2 demo still use English copy |
-| Automated deployment | Paused | The legacy Deno Deploy Classic workflow was removed; see [Issue #9](https://github.com/Islatri/leptos_osuapi_playground/issues/9) for hosting migration |
+| Hosting | Migrated | Production site: <https://osynic-osuapi.hakochest.deno.net>; new Deno Deploy uses prebuilt static uploads and is scheduled to sunset in April 2027 |
 
-This is a static frontend with no resident backend. V1 requests depend on an osu! API CORS
-proxy; V2 requests depend on configured OAuth redirect and proxy services. The repository keeps
-legacy demo defaults only for compatibility; replace them with reachable services before
-deploying. A browser cannot keep an OAuth Client Secret confidential, so this app never asks
-for or submits one.
+This is a static frontend with no resident backend. The production site has been migrated to
+the new Deno Deploy, with `https://osynic-cors-proxy.hakochest.deno.net/` as the default CORS
+proxy. The V2 OAuth callback backend still needs its own valid Client Secret and a registered
+osu! application callback; the legacy callback default is kept only for compatibility and must
+be overridden for deployment. A browser cannot keep an OAuth Client Secret confidential, so this
+app never asks for or submits one.
 
 ## Requirements
 
 - Rust 1.85 or newer (edition 2024; the project MSRV is 1.85.0).
 - The `wasm32-unknown-unknown` target.
 - Trunk 0.21.14 or a compatible version.
+- Deno 2.7+ only for deployment; authenticate with interactive `deno deploy` login or a temporary `DENO_DEPLOY_TOKEN`.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -48,7 +50,8 @@ src/
   components/         Demo components, OAuth panel and UI sections
   layouts/ stores/    Layouts and theme settings
 locales/              Seven Fluent translation files
-scripts/              Documentation validation script
+deno.jsonc            New Deno Deploy org/app configuration
+scripts/              Documentation validation and prebuilt deployment scripts
 public/               Static source assets
 ```
 
@@ -75,7 +78,7 @@ These variables are read while compiling the WASM bundle; rebuild after changing
 | --- | --- | --- |
 | `OSYNIC_OSU_CLIENT_ID` | Client ID of the osu! OAuth application | Legacy demo value `45458` |
 | `OSYNIC_OSU_OAUTH_REDIRECT_URI` | OAuth redirect URI | Legacy demo URL `https://osynic-oauth.deno.dev/callback` |
-| `OSYNIC_OSU_PROXY_URL` | CORS proxy prefix | Legacy demo URL `https://osynic-cors.deno.dev/` |
+| `OSYNIC_OSU_PROXY_URL` | CORS proxy prefix | `https://osynic-cors-proxy.hakochest.deno.net/` |
 
 ```bash
 OSYNIC_OSU_CLIENT_ID=your_client_id \
@@ -83,6 +86,22 @@ OSYNIC_OSU_OAUTH_REDIRECT_URI=https://example.org/callback \
 OSYNIC_OSU_PROXY_URL=https://proxy.example.org/ \
 trunk build --release --locked
 ```
+
+## Deploying to Deno Deploy
+
+The new Deno Deploy build environment does not include Rust, Cargo or Trunk, so this project
+builds locally and uploads the prebuilt `dist/`. The deploy script copies the output to a
+temporary directory outside the checkout so the CLI's `.gitignore` handling cannot skip `dist/`.
+
+```bash
+python scripts/deploy-deno.py
+```
+
+The script reads `hakochest/osynic-osuapi` from [deno.jsonc](deno.jsonc), runs the release build,
+uploads it, requires the revision to be `routed`, and requests the production URL to verify the
+HTML. Use `--skip-build` to reuse an existing build. Before the first run, authenticate with an
+interactive `deno deploy` login or set a temporary `DENO_DEPLOY_TOKEN` in the current process.
+Normal CI only runs quality gates and never deploys.
 
 ## Usage conventions
 
@@ -99,6 +118,8 @@ trunk build --release --locked
   or `N/A`; do not treat them as a complete data model.
 - Upstream 0.1.12 does not URL-encode the username path segment yet; usernames with spaces or
   reserved characters may fail, so prefer a numeric user ID.
+- The new Deno Deploy is also scheduled to sunset in April 2027; keep `dist/` portable rather
+  than treating it as a permanent host.
 
 ## Development
 
